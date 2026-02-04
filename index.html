@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGame</title>
+
+<style>
+:root{
+--g:#27ae60;--b:#3498db;--r:#e74c3c;--d:#2c3e50
+}
+body{margin:0;font-family:Arial;background:#f4f6f7}
+.container{max-width:1100px;margin:auto;padding:15px}
+.header{text-align:center}
+select,button{padding:12px;border-radius:8px;border:none;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.box{background:#fff;padding:10px;border-radius:8px;text-align:center}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}
+canvas{width:100%;height:320px;background:#eaf2f8;border-radius:10px}
+.timer{font-size:20px;text-align:center;margin:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h2 id="title">🌿 EcoGame</h2>
+<select onchange="setLang(this.value)">
+<option value="uz">🇺🇿 O‘zbek</option>
+<option value="ru">🇷🇺 Русский</option>
+<option value="en">🇬🇧 English</option>
+</select>
+</div>
+
+<div class="timer">
+⏱ <span id="time">60</span>s | 🎯 <span id="mission">300</span>
+</div>
+
+<div class="stats">
+<div class="box"><b id="score">0</b><div id="s1">Ball</div></div>
+<div class="box"><b id="pollution">30%</b><div id="s2">Ifloslanish</div></div>
+</div>
+
+<div class="controls">
+<button onclick="act('tree')" style="background:var(--g);color:#fff" id="b1">🌳 Daraxt</button>
+<button onclick="act('factory')" style="background:#e67e22;color:#fff" id="b2">🏭 Zavod</button>
+<button onclick="act('waste')" style="background:var(--b);color:#fff" id="b3">🗑 Chiqindi</button>
+</div>
+
+<canvas id="c"></canvas>
+
+</div>
+
+<script>
+let state={score:0,pollution:30}
+let time=60,goal=300,interval
+let lang=localStorage.lang||"uz"
+
+const T={
+uz:{
+title:"🌿 EcoGame",
+ball:"Ball",pol:"Ifloslanish",
+tree:"Daraxt",fac:"Zavod",was:"Chiqindi",
+win:"🎉 Missiya bajarildi!",lose:"❌ Missiya bajarilmadi"
+},
+ru:{
+title:"🌿 ЭкоИгра",
+ball:"Очки",pol:"Загрязнение",
+tree:"Дерево",fac:"Завод",was:"Мусор",
+win:"🎉 Миссия выполнена!",lose:"❌ Миссия провалена"
+},
+en:{
+title:"🌿 EcoGame",
+ball:"Score",pol:"Pollution",
+tree:"Tree",fac:"Factory",was:"Waste",
+win:"🎉 Mission completed!",lose:"❌ Mission failed"
+}
+}
+
+function setLang(l){
+lang=l;localStorage.lang=l;applyLang()
+}
+function applyLang(){
+let t=T[lang]
+title.textContent=t.title
+s1.textContent=t.ball
+s2.textContent=t.pol
+b1.textContent="🌳 "+t.tree
+b2.textContent="🏭 "+t.fac
+b3.textContent="🗑 "+t.was
+}
+applyLang()
+
+function act(a){
+if(a==="tree"){state.score+=50;state.pollution-=3}
+if(a==="factory"){state.score+=30;state.pollution+=8}
+if(a==="waste"){state.score+=20;state.pollution-=5}
+update()
+}
+
+function update(){
+score.textContent=state.score
+pollution.textContent=Math.max(0,state.pollution)+"%"
+draw()
+}
+
+function draw(){
+let ctx=c.getContext("2d")
+c.width=c.offsetWidth
+ctx.fillStyle=state.pollution>50?"#aaa":"#87CEEB"
+ctx.fillRect(0,0,c.width,c.height)
+ctx.fillStyle="#2c3e50"
+ctx.fillText("Eco City",20,30)
+}
+
+function start(){
+interval=setInterval(()=>{
+time--;document.getElementById("time").textContent=time
+if(time<=0){
+clearInterval(interval)
+alert(state.score>=goal?T[lang].win:T[lang].lose)
+}
+},1000)
+}
+start();update()
+</script>
+</body>
+</html>
+
+add ecogame
+
